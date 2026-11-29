@@ -1,6 +1,6 @@
 # gecici.email — temporary email API and MCP server for AI agents
 
-[Python / Node SDK 1.2.0](https://github.com/codeonthetable/gecici-email/releases/tag/sdk-v1.2.0) · [Chrome extension](https://gecici.email/en/chrome-extension.html) · [Download the developer kit (ZIP)](https://github.com/codeonthetable/gecici-email/releases/download/developer-kit-2026.10.28/gecici-email-developer-kit-2026.10.28.zip) · [Use the hosted website](https://gecici.email/en/) · [MCP endpoint](https://gecici.email/mcp) · [REST examples](docs/REST.md) · [Privacy and retention](https://gecici.email/en/privacy.html)
+[Python / Node SDK 1.3.0](https://github.com/codeonthetable/gecici-email/releases/tag/sdk-v1.3.0) · [Chrome extension](https://gecici.email/en/chrome-extension.html) · [Download the developer kit (ZIP)](https://github.com/codeonthetable/gecici-email/releases/download/developer-kit-2026.11.29/gecici-email-developer-kit-2026.11.29.zip) · [Use the hosted website](https://gecici.email/en/) · [MCP endpoint](https://gecici.email/mcp) · [REST examples](docs/REST.md) · [Privacy and retention](https://gecici.email/en/privacy.html)
 
 gecici.email provides short-lived, receive-only inboxes for development and QA workflows you are authorized to test. The hosted service is free to use. This repository contains downloadable clients and integration examples; it does **not** contain the mail server or private product implementation.
 
@@ -28,7 +28,7 @@ The optional `source=github` label measures aggregate use of this setup link, no
 | --- | --- |
 | Keep a temporary inbox in the Chrome toolbar | [Chrome extension and installation guide](https://gecici.email/en/chrome-extension.html) |
 | Use an inbox without installing anything | [Hosted web inbox](https://gecici.email/en/) |
-| Integrate a Python / Node script or test runner | [Install SDK 1.2.0](#python-and-nodejs-sdks), [API guide](https://gecici.email/en/api.html) and [REST examples](docs/REST.md) |
+| Integrate a Python / Node script or test runner | [Install SDK 1.3.0](#python-and-nodejs-sdks), [API guide](https://gecici.email/en/api.html) and [REST examples](docs/REST.md) |
 | Give an AI agent inbox tools | [MCP setup guide](https://gecici.email/en/agents.html?utm_source=github&utm_medium=referral&utm_campaign=mcp-discovery) |
 | Add inbox and verification-code tools to browser-use | [Tested tool setup and API simulation](docs/BROWSER_USE.md) |
 | Test a complete browser verification form you control | [Runnable Python fixture and test results](docs/VERIFICATION_TESTING.md) |
@@ -39,14 +39,14 @@ Türkçe: [Geçici mail](https://gecici.email/) · [Chrome eklentisi](https://ge
 
 Create an inbox, give its address to your own application, then match a new verification email by creation time, sender, subject and expected link hostname. The clients retain the inbox token and support explicit cleanup.
 
-[SDK 1.2.0 downloads and checksums](https://github.com/codeonthetable/gecici-email/releases/tag/sdk-v1.2.0) · [Python API and example](https://gecici.email/downloads/python/README.md) · [Node.js / TypeScript API and example](https://gecici.email/downloads/typescript/README.md)
+[SDK 1.3.0 downloads and checksums](https://github.com/codeonthetable/gecici-email/releases/tag/sdk-v1.3.0) · [Python API and example](https://gecici.email/downloads/python/README.md) · [Node.js / TypeScript API and example](https://gecici.email/downloads/typescript/README.md)
 
 ```sh
 # Python 3.9+; use a virtual environment
-python -m pip install https://github.com/codeonthetable/gecici-email/releases/download/sdk-v1.2.0/gecici_email-1.2.0-py3-none-any.whl
+python -m pip install https://github.com/codeonthetable/gecici-email/releases/download/sdk-v1.3.0/gecici_email-1.3.0-py3-none-any.whl
 
 # Node.js 22+
-npm install https://github.com/codeonthetable/gecici-email/releases/download/sdk-v1.2.0/gecici-email-1.2.0.tgz
+npm install https://github.com/codeonthetable/gecici-email/releases/download/sdk-v1.3.0/gecici-email-1.3.0.tgz
 ```
 
 Use `GeciciEmail()` in Python or `new GeciciEmail()` in Node for regular integrations. The guides also show explicitly labelled QA smoke tests. Outcomes are `ready`, `pending`, `ambiguous` and `blocked`; only `ready` contains a code or link. Extraction is not proof that your application accepted it. Links are never opened by the client.
@@ -81,7 +81,7 @@ It uses the Python standard library and the live hosted service. It creates one 
 
 ## Download and run
 
-Download the [developer kit ZIP](https://github.com/codeonthetable/gecici-email/releases/download/developer-kit-2026.10.28/gecici-email-developer-kit-2026.10.28.zip), extract it, and open `START_HERE.md` for English/Turkish instructions. The [release page](https://github.com/codeonthetable/gecici-email/releases/tag/developer-kit-2026.10.28) includes checksums and the pinned source commit. To use the browser client, open `index.html` in a browser. No installation or Python is required for the browser app. It needs an internet connection to the hosted gecici.email service.
+Download the [developer kit ZIP](https://github.com/codeonthetable/gecici-email/releases/download/developer-kit-2026.11.29/gecici-email-developer-kit-2026.11.29.zip), extract it, and open `START_HERE.md` for English/Turkish instructions. The [release page](https://github.com/codeonthetable/gecici-email/releases/tag/developer-kit-2026.11.29) includes checksums and the pinned source commit. To use the browser client, open `index.html` in a browser. No installation or Python is required for the browser app. It needs an internet connection to the hosted gecici.email service.
 
 Start with **Check API connection**. This makes one health request without creating an inbox. A successful connection does not prove mail delivery. If the browser blocks the local file's network access, use the [hosted inbox](https://gecici.email/en/) or the terminal client below.
 
@@ -97,7 +97,7 @@ For a terminal or server environment, run `python3 app.py` with Python 3.9 or la
 
 Check the connection first with `python3 app.py --check` (`py app.py --check` on Windows). Success prints `{"api_reachable": true, "inbox_created": false}` and exits with code 0. Failure exits with code 1 without printing response bodies. The client keeps certificate and hostname verification enabled; when Python has no default CA file, it loads `/etc/ssl/cert.pem` if that system bundle exists. If verification still fails, repair your Python/OS trust configuration; do not disable certificate checks.
 
-An inbox access token is shown when the inbox is created. The clients keep it only in memory during the current session, not on disk. Save it securely if you need to reconnect later. Email links are displayed but never opened automatically. These clients connect to the **hosted** service; downloading the repository does not install an offline mail server. The browser app loads no external scripts, analytics, or ads.
+An inbox access token is shown when the inbox is created. The clients keep it only in memory during the current session, not on disk. Save it securely if you need to reconnect later. Email links are displayed but never opened automatically. These clients connect to the **hosted** service; downloading the repository does not install an offline mail server. The browser app loads no external scripts or ads. Optional session measurement is off by default.
 
 Run the local test suite with:
 
@@ -154,3 +154,14 @@ The public source code here is limited to the `index.html` and `app.py` clients,
 ## Test a complete local verification form
 
 The [owned-application verification fixture](docs/VERIFICATION_TESTING.md) adds a real browser form, wrong-code rejection, single-use challenge and cleanup to the hosted API simulation. Python standard library only; no SMTP or AI-agent execution is claimed.
+
+## Usage measurement (1.3.0)
+
+Downloads and clones are not active use. Clients label normal service requests with the distribution (GitHub or website), version and a separate optional source label. No additional analytics endpoint is contacted.
+
+- Python/Node SDKs and `app.py` use a random ID for the lifetime of the process. Disable it with Python `measurement=False`, Node `{measurement:false}`, or `python3 app.py --no-measurement`.
+- The downloaded browser client has an unchecked **Share anonymous session usage** setting. Its ID exists only in the tab and is discarded when unchecked or closed.
+- Use SDK QA mode or `python3 app.py --qa` for your own tests. Examples that simulate messages remain excluded from real adoption.
+- The service separately counts successful runs, receipt/read of real mail, code/link extraction, and explicit browser actions. Auto-polls are not manual activity, and extracted values do not prove acceptance by another application.
+
+Only keyed digests and daily flags are retained for a rolling 28 days, cleaned on the next measurement write. Aggregate reports contain no raw ID, IP, address, token, message or verification value. A run is not a unique person, and a copied source label does not prove referral by that site. [Privacy details](https://gecici.email/en/privacy.html).
