@@ -85,6 +85,19 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(read_request.get_header("Authorization"), "Bearer secret")
         self.assertEqual(opener.requests[1][1], 15)
 
+    def test_usage_headers_and_opt_out(self):
+        ids = []
+        for options in ({}, {}, {'measurement': False}, {'qa': True}):
+            opener = FakeOpener([Response(200, {'success': True})])
+            Client(opener, **options).request('GET', '/health')
+            request = opener.requests[0][0]
+            self.assertEqual(request.get_header('X-gecici-distribution'), 'github')
+            self.assertEqual(request.get_header('X-gecici-source'), 'github')
+            ids.append(request.get_header('X-gecici-instance'))
+        self.assertEqual(ids[0], ids[1])
+        self.assertRegex(ids[0], r'^[a-f0-9]{32}$')
+        self.assertEqual(ids[2:], [None, None])
+
     def test_custom_prefix_and_delete(self):
         opener = FakeOpener([
             Response(201, {"success": True, "inbox": {"address": "qa-123@gecici.email", "token": "secret"}}),

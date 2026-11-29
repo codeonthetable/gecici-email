@@ -11,6 +11,7 @@ import json
 import re
 import ssl
 import sys
+import uuid
 from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -20,6 +21,7 @@ from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_ope
 
 BASE_URL = "https://gecici.email/api/v1"
 TIMEOUT_SECONDS = 15
+RUN_ID = uuid.uuid4().hex
 
 
 def tls_context():
@@ -58,11 +60,18 @@ def display_time(milliseconds):
 
 
 class Client:
-    def __init__(self, opener=None):
+    def __init__(self, opener=None, *, measurement=True, qa=False):
+        self.measurement = measurement and not qa
+        self.qa = qa
         self.opener = opener or build_opener(NoRedirect(), HTTPSHandler(context=tls_context()))
 
     def request(self, method, path, token=None, payload=None):
-        headers = {"Accept": "application/json", "User-Agent": "gecici-email-client/1.0"}
+        headers = {"Accept": "application/json", "User-Agent": "gecici-email-client/1.3.0",
+                   "X-Gecici-Client": "qa-test" if self.qa else "github-python",
+                   "X-Gecici-Version": "1.3.0", "X-Gecici-Distribution": "github",
+                   "X-Gecici-Source": "github"}
+        if self.measurement:
+            headers["X-Gecici-Instance"] = RUN_ID
         if token:
             headers["Authorization"] = "Bearer " + token
         data = None
@@ -141,10 +150,12 @@ def show_messages(result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Check HTTPS API health without creating an inbox')
+    parser.add_argument('--no-measurement', action='store_true', help='Omit the random process-lifetime usage identifier')
+    parser.add_argument('--qa', action='store_true', help='Exclude this test session from adoption counts')
     args = parser.parse_args(argv)
     if args.check:
         try:
-            healthy = Client().request('GET', '/health').get('status') == 'ok'
+            healthy = Client(measurement=False, qa=args.qa).request('GET', '/health').get('status') == 'ok'
             print(json.dumps({'api_reachable': healthy, 'inbox_created': False}))
             return 0 if healthy else 1
         except (ApiError, OSError, ValueError) as error:
@@ -154,7 +165,8 @@ def main(argv=None):
     print("gecici.email — terminal client")
     print("Free, receive-only inboxes. Your token stays in memory for this session; it is not saved to disk.")
     print("Use only for authorized testing. Avoid sensitive accounts and real user data.")
-    client = Client()
+    print("Usage totals include a random session ID (no disk storage); use --no-measurement to omit it or --qa for your tests.")
+    client = Client(measurement=not args.no_measurement, qa=args.qa)
     address = None
     token = None
 

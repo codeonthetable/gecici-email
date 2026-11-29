@@ -2,7 +2,7 @@
   "mcpServers": {
     "gecici_email": {
       "type": "http",
-      "url": "https://gecici.email/mcp"
+      "url": "https://gecici.email/mcp?source=github"
     }
   }
 }

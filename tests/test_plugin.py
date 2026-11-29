@@ -13,7 +13,7 @@ from app import tls_context
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "gecici-email"
-MCP_URL = "https://gecici.email/mcp"
+MCP_URL = "https://gecici.email/mcp?source=github"
 
 
 def qa_request(url, *, data=None, method=None, token=None):

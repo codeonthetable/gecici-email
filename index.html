@@ -109,6 +109,8 @@
     </section>
   </div>
 
+  <label style="font-weight:400"><input id="usageMeasurement" type="checkbox" style="width:auto"> Share anonymous session usage</label>
+  <p class="muted">Optional, off by default. A random ID lasts only in this tab. Counts distinguish GitHub client use from downloads; no IP, address, token or email content is included in the usage records. Unchecking discards the ID; mail works either way.</p>
   <footer>For authorized development and testing only. Do not use for sensitive accounts or real user data. Delivery from external senders is not guaranteed. Read the <a href="https://gecici.email/en/privacy.html" target="_blank" rel="noopener noreferrer">privacy and retention information</a> or the <a href="https://gecici.email/en/email-verification-testing.html" target="_blank" rel="noopener noreferrer">tested verification guide</a>.</footer>
 </main>
 <script>
@@ -118,6 +120,11 @@
   const byId = id => document.getElementById(id);
   let current = null;
   let refreshing = false;
+  let measurementId = null;
+  byId('usageMeasurement').addEventListener('change', event => {
+    measurementId = event.target.checked
+      ? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('') : null;
+  });
 
   function status(message, error = false) {
     const element = byId('status');
@@ -128,7 +135,8 @@
   async function api(method, path, token, payload) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
-    const headers = { Accept: 'application/json' };
+    const headers = { Accept: 'application/json', 'X-Gecici-Client': 'github-browser', 'X-Gecici-Version': '1.3.0', 'X-Gecici-Distribution': 'github', 'X-Gecici-Source': 'github' };
+    if (measurementId) headers['X-Gecici-Instance'] = measurementId;
     if (token) headers.Authorization = `Bearer ${token}`;
     if (payload !== undefined) headers['Content-Type'] = 'application/json';
     try {
@@ -220,7 +228,8 @@
       for (const message of messages) {
         const button = document.createElement('button');
         button.textContent = `${message.subject || '(No subject)'} — ${message.from?.address || 'Unknown sender'}`;
-        button.addEventListener('click', () => {
+        button.addEventListener('click', event => {
+          if (event.isTrusted) activity('message_opened', message.id, active);
           byId('preview').textContent = `From: ${message.from?.address || 'Unknown sender'}\nSubject: ${message.subject || ''}\nReceived (UTC): ${time(message.receivedAt)}\n\n${message.text || '(No plain-text content)'}`;
         });
         list.append(button);
@@ -267,9 +276,16 @@
     } catch (error) { status(`Could not delete inbox: ${error.message}`, true); }
   }
 
-  async function copy(value) {
+  function activity(action, messageId, box = current) {
+    const payload = { action };
+    if (messageId) payload.message_id = messageId;
+    if (box) api('POST', path(box.address) + '/activity', box.token, payload).catch(() => {});
+  }
+  async function copy(value, addressAction = false) {
+    const box = current;
     try {
       await navigator.clipboard.writeText(value);
+      if (addressAction) activity('address_copied', null, box);
       status('Copied to clipboard. If you copied a token, clear the clipboard afterward.');
     } catch {
       status('Automatic copying was blocked. Select and copy the text manually.', true);
@@ -285,7 +301,7 @@
   byId('link').addEventListener('click', () => inspect('links'));
   byId('extend').addEventListener('click', extend);
   byId('delete').addEventListener('click', deleteInbox);
-  byId('copyAddress').addEventListener('click', () => current && copy(current.address));
+  byId('copyAddress').addEventListener('click', event => current && copy(current.address, event.isTrusted));
   byId('copyToken').addEventListener('click', () => current && copy(current.token));
   setInterval(() => {
     if (current && document.visibilityState === 'visible') refresh();

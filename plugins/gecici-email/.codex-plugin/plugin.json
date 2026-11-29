@@ -1,6 +1,6 @@
 {
   "name": "gecici-email",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Receive temporary email for authorized development and QA through the hosted gecici.email MCP server.",
   "author": {
     "name": "Datakobi Bilişim Teknoloji",
@@ -105,7 +105,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Initial public release candidate: seven hosted MCP tools for short-lived receive-only QA inboxes, message summaries, matched verification results and cleanup. Includes a tested protocol walkthrough with synthetic data and explicit token-handling guidance."
+        "release_notes": "GitHub distribution update: fixed optional source label on the existing hosted MCP URL; seven tools and permissions unchanged. This source update does not change the separately submitted directory candidate."
       }
     }
   }
